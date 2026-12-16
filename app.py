@@ -1,9 +1,8 @@
-
+from fastapi import FastAPI, HTTPException
 from pathlib import Path
 import joblib
 import pandas as pd
-from fastapi import FastAPI
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 app = FastAPI(
     title="Customer Churn Prediction API",
@@ -16,11 +15,11 @@ model = joblib.load(MODEL_PATH)
 
 
 class CustomerData(BaseModel):
-    gender: str
-    SeniorCitizen: int
-    Partner: str
+    gender: str = Field(pattern="^(Male|Female)$")
+    SeniorCitizen: int = Field(ge=0, le=1)
+    Partner: str = Field(pattern="^(Yes|No)$")
     Dependents: str
-    tenure: int
+    tenure: int = Field(ge=0, le=72)
     PhoneService: str
     MultipleLines: str
     InternetService: str
@@ -33,8 +32,8 @@ class CustomerData(BaseModel):
     Contract: str
     PaperlessBilling: str
     PaymentMethod: str
-    MonthlyCharges: float
-    TotalCharges: float
+    MonthlyCharges: float = Field(ge=0)
+    TotalCharges: float = Field(ge=0)
 
 
 @app.get("/")
@@ -46,17 +45,24 @@ def home():
 
 @app.post("/predict")
 def predict_churn(customer: CustomerData):
-    customer_df = pd.DataFrame([customer.model_dump()])
+    try:
+        customer_df = pd.DataFrame([customer.model_dump()])
 
-    prediction = int(model.predict(customer_df)[0])
-    probability = float(model.predict_proba(customer_df)[0][1])
+        prediction = int(model.predict(customer_df)[0])
+        probability = float(model.predict_proba(customer_df)[0][1])
 
-    return {
-        "prediction": "Yes" if prediction == 1 else "No",
-        "churn_probability": round(probability * 100, 2),
-        "message": (
-            "Customer may leave"
-            if prediction == 1
-            else "Customer likely to stay"
+        return {
+            "prediction": "Yes" if prediction == 1 else "No",
+            "churn_probability": round(probability * 100, 2),
+            "message": (
+                "Customer may leave"
+                if prediction == 1
+                else "Customer likely to stay"
+            )
+        }
+
+    except Exception:
+        raise HTTPException(
+            status_code=500,
+            detail="Prediction failed. Please check the input and model configuration."
         )
-    }

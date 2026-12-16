@@ -85,7 +85,7 @@ customer-churn-ai/
 ### 1. Clone the repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/Mohitpandey171845/customer-churn-ai.git
 cd customer-churn-ai
 ```
 
@@ -134,7 +134,16 @@ Dashboard:
 ```text
 http://localhost:8501
 ```
+## Deployment
 
+Deployment is currently in progress.
+
+### Application Components
+- Frontend: Streamlit Dashboard
+- Backend: FastAPI
+- API Documentation: Swagger UI (`/docs`)
+
+Live application links will be added after successful deployment.
 ## 🔮 Future Improvements
 
 - Docker containerization
