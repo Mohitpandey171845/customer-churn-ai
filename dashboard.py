@@ -13,7 +13,7 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-API_URL = "http://127.0.0.1:8000/predict"
+API_URL = "https://customer-churn-ai-c0xb.onrender.com/predict"
 
 # --------------------------------------------------
 # 2. DESIGN SYSTEM
